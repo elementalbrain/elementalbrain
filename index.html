@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>elementAl Brain – Periyodik tablo ve element quizi</title>
+<meta name="description" content="elementAl Brain ile 118 elementi keşfet, quizlerle kendini sına, Atom kazan ve mağazadan oyununu özelleştir. Tarayıcında ücretsiz oyna.">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    --yesil: #0b5a24;
+    --yesil2: #1a8a45;
+    --acik: #f5faf5;
+    --metin: #17301f;
+    --soluk: #5a7260;
+    --turuncu: #e08a00;
+    --kart: #ffffff;
+    --cizgi: #dbe7dd;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; color-scheme: light; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--acik);
+    color: var(--metin);
+    line-height: 1.6;
+  }
+  a { color: var(--yesil2); }
+  .kap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+
+  /* Üst çubuk */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(245, 250, 245, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--cizgi);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .ust { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+  .marka { display: flex; align-items: center; gap: 10px; font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 1.25rem; color: var(--yesil); text-decoration: none; }
+  .marka img { width: 36px; height: 36px; border-radius: 8px; }
+  nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  nav a.bag { color: var(--metin); text-decoration: none; padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; }
+  nav a.bag:hover { background: #e6f1e8; }
+  .dil { border: 1px solid var(--cizgi); background: var(--kart); color: var(--yesil); font-weight: 700; padding: 7px 12px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; }
+  .dil:hover { background: #e6f1e8; }
+
+  /* Karşılama */
+  .karsilama { text-align: center; padding: 48px 0 28px; }
+  .logo { width: min(640px, 92%); height: auto; display: block; margin: 0 auto 8px; }
+  .karsilama h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.6rem, 4vw, 2.5rem); color: var(--yesil); margin: 12px 0 8px; }
+  .karsilama p { max-width: 640px; margin: 0 auto 24px; color: var(--soluk); font-size: 1.1rem; }
+  .dugmeler { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .dugme { display: inline-block; padding: 14px 26px; border-radius: 14px; font-weight: 700; text-decoration: none; font-size: 1.05rem; border: 2px solid var(--yesil); transition: transform .12s ease, box-shadow .12s ease; }
+  .dugme:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(11, 90, 36, .18); }
+  .dugme.dolu { background: var(--yesil); color: #fff; }
+  .dugme.bos { background: transparent; color: var(--yesil); }
+
+  /* Oyun alanı */
+  .oyunBolum { padding: 28px 0 8px; }
+  h2 { font-family: Georgia, "Times New Roman", serif; color: var(--yesil); font-size: clamp(1.4rem, 3vw, 2rem); margin: 0 0 6px; }
+  .ipucu { color: var(--soluk); margin: 0 0 16px; }
+  .cerceve { background: #0f2a1a; border-radius: 18px; padding: 8px; box-shadow: 0 18px 50px rgba(11, 90, 36, .25); }
+  .oran { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #0f2a1a; }
+  .oran iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .oyunAlt { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .kucukDugme { border: 1px solid var(--cizgi); background: var(--kart); color: var(--yesil); font-weight: 700; padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: .95rem; }
+  .kucukDugme:hover { background: #e6f1e8; }
+  .yatay { display: none; color: var(--turuncu); font-weight: 600; margin: 0 0 10px; }
+  @media (max-width: 760px) and (orientation: portrait) { .yatay { display: block; } }
+
+  /* Özellikler */
+  .ozellikler { padding: 40px 0 8px; }
+  .izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 18px; }
+  .kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(11, 90, 36, .06); }
+  .kart .sembol { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: var(--yesil); color: #fff; font-family: Georgia, serif; font-weight: 700; font-size: 1.35rem; margin-bottom: 10px; }
+  .kart h3 { margin: 0 0 6px; font-size: 1.1rem; color: var(--yesil); }
+  .kart p { margin: 0; color: var(--soluk); }
+
+  /* İndirme ve gizlilik */
+  .bolum { padding: 40px 0 0; }
+  .not { background: #eaf4ec; border: 1px solid var(--cizgi); border-radius: 14px; padding: 18px 20px; color: var(--metin); }
+  footer { margin-top: 48px; padding: 28px 0 calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--cizgi); color: var(--soluk); text-align: center; font-size: .95rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kap ust">
+    <a class="marka" href="#"><img src="favicon.png" alt=""><span>elementAl Brain</span></a>
+    <nav>
+      <a class="bag" href="#oyna"><span data-tr="Oyna" data-en="Play">Oyna</span></a>
+      <a class="bag" href="#ozellikler"><span data-tr="Özellikler" data-en="Features">Özellikler</span></a>
+      <a class="bag" href="#indir"><span data-tr="İndir" data-en="Download">İndir</span></a>
+      <a class="bag" href="#gizlilik"><span data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a>
+      <button class="dil" id="dilDugme" type="button">English</button>
+    </nav>
+  </div>
+</header>
+
+<main class="kap">
+
+  <section class="karsilama">
+    <img id="logo" class="logo" src="logo_tr.png" alt="elementAl Brain">
+    <h1 data-tr="Elementleri keşfet, kendini sına!" data-en="Discover the elements, test yourself!">Elementleri keşfet, kendini sına!</h1>
+    <p data-tr="118 elementin hepsini incele, quizlerle bilgini sına, Atom kazan ve mağazadan oyununu özelleştir. Tarayıcında ücretsiz oyna."
+       data-en="Explore all 118 elements, test your knowledge with quizzes, earn Atoms and customize your game in the store. Play free in your browser.">118 elementin hepsini incele, quizlerle bilgini sına, Atom kazan ve mağazadan oyununu özelleştir. Tarayıcında ücretsiz oyna.</p>
+    <div class="dugmeler">
+      <a class="dugme dolu" href="#oyna" data-tr="Şimdi oyna" data-en="Play now">Şimdi oyna</a>
+      <a class="dugme bos" href="#indir" data-tr="Windows için indir" data-en="Download for Windows">Windows için indir</a>
+    </div>
+  </section>
+
+  <section class="oyunBolum" id="oyna">
+    <h2 data-tr="Oyunu burada oyna" data-en="Play right here">Oyunu burada oyna</h2>
+    <p class="ipucu" data-tr="En iyi deneyim için tam ekran yap. İlk dokunuştan sonra müzik başlar."
+       data-en="For the best experience, go fullscreen. Music starts after your first tap.">En iyi deneyim için tam ekran yap. İlk dokunuştan sonra müzik başlar.</p>
+    <p class="yatay" data-tr="Telefondaysan cihazını yatay tut."
+       data-en="On a phone, rotate your device to landscape.">Telefondaysan cihazını yatay tut.</p>
+    <div class="cerceve">
+      <div class="oran">
+        <!-- Unity web build'in "oyun" klasörüne yüklenecek -->
+        <iframe id="oyun" src="oyun/index.html" title="elementAl Brain" allow="fullscreen; autoplay" allowfullscreen></iframe>
+      </div>
+    </div>
+    <div class="oyunAlt">
+      <button class="kucukDugme" id="tamEkran" type="button" data-tr="Tam ekran" data-en="Fullscreen">Tam ekran</button>
+      <a href="oyun/index.html" target="_blank" rel="noopener" data-tr="Oyunu ayrı sekmede aç" data-en="Open the game in a new tab">Oyunu ayrı sekmede aç</a>
+    </div>
+    <noscript><p class="not">Oyunu oynamak için tarayıcında JavaScript açık olmalı. / JavaScript must be enabled to play.</p></noscript>
+  </section>
+
+  <section class="ozellikler" id="ozellikler">
+    <h2 data-tr="Neler var?" data-en="What’s inside?">Neler var?</h2>
+    <div class="izgara">
+      <div class="kart"><div class="sembol">Fe</div>
+        <h3 data-tr="Periyodik tablo" data-en="Periodic table">Periyodik tablo</h3>
+        <p data-tr="118 elemente dokun, büyüsün ve bilgilerini oku. Atom modeli animasyonuyla elektron kabuklarını izle."
+           data-en="Tap any of the 118 elements to zoom in and read its details. Watch electron shells in the animated atom model.">118 elemente dokun, büyüsün ve bilgilerini oku. Atom modeli animasyonuyla elektron kabuklarını izle.</p></div>
+      <div class="kart"><div class="sembol">Au</div>
+        <h3 data-tr="Üç seviyeli quiz" data-en="Three-level quiz">Üç seviyeli quiz</h3>
+        <p data-tr="Kolay, orta ve zor seviyeler; süre, soru sayısı ve jokerler. Yanlışlarını açıklamalarıyla incele."
+           data-en="Easy, medium and hard levels with timers, question counts and jokers. Review your mistakes with explanations.">Kolay, orta ve zor seviyeler; süre, soru sayısı ve jokerler. Yanlışlarını açıklamalarıyla incele.</p></div>
+      <div class="kart"><div class="sembol">H</div>
+        <h3 data-tr="Atom ve mağaza" data-en="Atoms and store">Atom ve mağaza</h3>
+        <p data-tr="Doğru cevaplarla Atom kazan; jokerler, tablo temaları, müzikler, efektler ve soru paketleri al."
+           data-en="Earn Atoms with correct answers and spend them on jokers, table themes, music, effects and question packs.">Doğru cevaplarla Atom kazan; jokerler, tablo temaları, müzikler, efektler ve soru paketleri al.</p></div>
+      <div class="kart"><div class="sembol">Ag</div>
+        <h3 data-tr="Rozetler ve unvanlar" data-en="Badges and titles">Rozetler ve unvanlar</h3>
+        <p data-tr="Çırak Kimyager’den Element Ustası’na yüksel, rozetleri topla."
+           data-en="Rise from Apprentice Chemist to Element Master and collect badges.">Çırak Kimyager’den Element Ustası’na yüksel, rozetleri topla.</p></div>
+      <div class="kart"><div class="sembol">Br</div>
+        <h3 data-tr="Türkçe ve İngilizce" data-en="Turkish and English">Türkçe ve İngilizce</h3>
+        <p data-tr="Oyunun tamamı iki dilde. Dili Ayarlar’dan istediğin zaman değiştir."
+           data-en="The whole game is available in two languages. Switch any time from Settings.">Oyunun tamamı iki dilde. Dili Ayarlar’dan istediğin zaman değiştir.</p></div>
+      <div class="kart"><div class="sembol">He</div>
+        <h3 data-tr="Herkes için" data-en="For everyone">Herkes için</h3>
+        <p data-tr="Yazı boyutu ayarı ve renk körü modu ile daha rahat oyna."
+           data-en="Play more comfortably with adjustable text size and a colorblind mode.">Yazı boyutu ayarı ve renk körü modu ile daha rahat oyna.</p></div>
+    </div>
+  </section>
+
+  <section class="bolum" id="indir">
+    <h2 data-tr="Windows için indir" data-en="Download for Windows">Windows için indir</h2>
+    <div class="not">
+      <p style="margin:0 0 12px" data-tr="Zip dosyasını bir klasöre çıkar ve elementAl Brain.exe dosyasını çalıştır. Windows bir uyarı gösterirse “Daha fazla bilgi” ve ardından “Yine de çalıştır” seçeneğine bas."
+         data-en="Extract the zip file to a folder and run elementAl Brain.exe. If Windows shows a warning, click “More info” and then “Run anyway”.">Zip dosyasını bir klasöre çıkar ve elementAl Brain.exe dosyasını çalıştır. Windows bir uyarı gösterirse “Daha fazla bilgi” ve ardından “Yine de çalıştır” seçeneğine bas.</p>
+      <!-- Windows build'ini zip'leyip "indir" klasörüne bu adla yükle -->
+      <a class="dugme dolu" href="indir/elementAl-Brain-Windows.zip" download data-tr="Zip dosyasını indir" data-en="Download the zip">Zip dosyasını indir</a>
+    </div>
+  </section>
+
+  <section class="bolum" id="gizlilik">
+    <h2 data-tr="Gizlilik" data-en="Privacy">Gizlilik</h2>
+    <div class="not">
+      <p style="margin:0" data-tr="Bu oyun seni takip etmez ve kişisel bilgi toplamaz. Atom, rozet ve ayarların yalnızca kendi cihazında (tarayıcında) saklanır. Bu siteyi barındıran sunucu, tüm web siteleri gibi teknik erişim kayıtları (örneğin IP adresi) tutabilir. İletişim: <a href='mailto:oyunprosu3312@gmail.com'>oyunprosu3312@gmail.com</a>"
+         data-en="This game does not track you and does not collect personal information. Your Atoms, badges and settings are stored only on your own device (in your browser). Like any website, the server hosting this site may keep technical access logs (for example, IP addresses). Contact: oyunprosu3312@gmail.com">Bu oyun seni takip etmez ve kişisel bilgi toplamaz. Atom, rozet ve ayarların yalnızca kendi cihazında (tarayıcında) saklanır. Bu siteyi barındıran sunucu, tüm web siteleri gibi teknik erişim kayıtları (örneğin IP adresi) tutabilir. İletişim: oyunprosu3312@gmail.com</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="kap">© <span id="yil"></span> elementAl Brain</div>
+</footer>
+
+<script>
+(function () {
+  var dil = 'tr';
+
+  function ilkDil() {
+    var k = null;
+    try { k = localStorage.getItem('dil'); } catch (e) {}
+    if (k === 'tr' || k === 'en') return k;
+    return (navigator.language || 'tr').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en';
+  }
+
+  function uygula() {
+    var ogeler = document.querySelectorAll('[data-tr]');
+    for (var i = 0; i < ogeler.length; i++) {
+      var o = ogeler[i];
+      // Gizlilik metni bir bağlantı içerdiği için TR metni HTML olarak yazılır
+      if (o.getAttribute('data-' + dil).indexOf('<a ') >= 0) o.innerHTML = o.getAttribute('data-' + dil);
+      else o.textContent = o.getAttribute('data-' + dil);
+    }
+    document.documentElement.lang = dil;
+    document.getElementById('logo').src = 'logo_' + dil + '.png';
+    document.getElementById('dilDugme').textContent = dil === 'tr' ? 'English' : 'Türkçe';
+    try { localStorage.setItem('dil', dil); } catch (e) {}
+  }
+
+  document.getElementById('dilDugme').addEventListener('click', function () {
+    dil = dil === 'tr' ? 'en' : 'tr';
+    uygula();
+  });
+
+  document.getElementById('tamEkran').addEventListener('click', function () {
+    var f = document.getElementById('oyun');
+    var istek = f.requestFullscreen || f.webkitRequestFullscreen || f.msRequestFullscreen;
+    if (istek) istek.call(f);
+    else window.open('oyun/index.html', '_blank');
+  });
+
+  document.getElementById('yil').textContent = new Date().getFullYear();
+  dil = ilkDil();
+  uygula();
+})();
+</script>
+</body>
+</html>
